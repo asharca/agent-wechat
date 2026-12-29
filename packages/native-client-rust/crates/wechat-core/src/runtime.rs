@@ -543,7 +543,7 @@ impl Core {
                 renewed_sessions: Mutex::new(BTreeMap::new()),
                 clawbot_retries: Mutex::default(),
                 session_renewal: session_auth::SessionRenewal::new(),
-                computer_name: Mutex::new(Self::DEFAULT_COMPUTER_NAME.into()),
+                computer_name: Mutex::new(Self::default_computer_name()),
                 allow_unsafe_protocol: AtomicBool::new(false),
                 unsafe_push_hub: unsafe_pushes::UnsafePushHub::default(),
                 call_epochs: Mutex::new(BTreeMap::new()),

@@ -159,7 +159,7 @@ impl Options {
 
     /// Set the device name reported to WeChat for every login and session renewal on this
     /// daemon. Must be 1 to 100 UTF-8 bytes after trimming and contain no control characters.
-    /// When omitted, the daemon reports `agent-wechat`.
+    /// When omitted, the daemon reports the system hostname (falling back to `Linux`).
     pub fn computer_name(mut self, name: impl Into<String>) -> Self {
         self.computer_name = Some(name.into());
         self

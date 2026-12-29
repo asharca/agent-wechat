@@ -51,11 +51,11 @@ fn build_parameters(video: Option<VideoOfferOptions>, conference: bool) -> Resul
         p::uint(7, 0),
     ])?;
     let device = p::message(&[
-        p::bytes(1, b"agent-wechat"),
-        p::bytes(2, b"native"),
+        p::bytes(1, b"Linux"),
+        p::bytes(2, std::env::consts::ARCH.as_bytes()),
         p::bytes(3, env!("CARGO_PKG_VERSION").as_bytes()),
         p::bytes(4, &[]),
-        p::bytes(5, b"agent-wechat"),
+        p::bytes(5, b"Linux"),
         p::uint(
             7,
             std::thread::available_parallelism().map_or(1, usize::from) as u64,
@@ -227,5 +227,24 @@ mod tests {
         assert!(none_line.contains("dec_mask=0x0000001c enc_mask=0x0000001d rotate_param=None"));
         assert!(zero_line.contains("rotate_param=Some(0)"));
         assert!(one_line.contains("rotate_param=Some(1)"));
+    }
+
+    #[test]
+    fn independent_call_parameters_use_generic_linux_device_metadata() {
+        for params in [
+            independent_voice_parameters().unwrap(),
+            independent_video_parameters(false).unwrap(),
+            independent_video_parameters(true).unwrap(),
+        ] {
+            let device = fields(&params.device).unwrap();
+            assert_eq!(data(&device, 1).unwrap(), b"Linux");
+            assert_eq!(data(&device, 2).unwrap(), std::env::consts::ARCH.as_bytes());
+            assert_eq!(data(&device, 5).unwrap(), b"Linux");
+            assert_eq!(data(&device, 9).unwrap(), std::env::consts::ARCH.as_bytes());
+            assert!(!params
+                .device
+                .windows(b"agent-wechat".len())
+                .any(|w| w == b"agent-wechat"));
+        }
     }
 }

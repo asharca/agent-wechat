@@ -169,7 +169,10 @@ fn config_show_reports_computer_name_and_empty_env_falls_back() {
     let root = wechat_platform::private_tempdir("wx-config-show-").unwrap();
     let env = DaemonEnv::new(root.path());
     let default = env.run_json(&["config", "show"]);
-    assert_eq!(default["computerName"], "agent-wechat");
+    assert_eq!(
+        default["computerName"],
+        wechat_core::Core::default_computer_name()
+    );
 
     let cfg_path = env.config_home.join("agent-wechat/server/config.toml");
     std::fs::create_dir_all(cfg_path.parent().unwrap()).unwrap();
